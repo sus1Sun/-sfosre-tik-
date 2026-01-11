@@ -1,0 +1,260 @@
+import pygame
+import random
+
+# Initialize Pygame
+pygame.init()
+width, height = 800, 600
+screen = pygame.display.set_mode((width, height))
+pygame.display.set_caption("Epic Adventure")
+
+# Player Class
+class Player(pygame.sprite.Sprite):
+    def __init__(self):
+        super().__init__()
+        self.image = pygame.Surface([32, 32])
+        self.image.fill((255, 255, 255))  # White color
+        self.rect = self.image.get_rect()
+        self.rect.x = 50
+        self.rect.y = height - 100
+        self.speed_x = 0
+        self.speed_y = 0
+        self.gravity = 0.8
+        self.jump_power = -16
+        self.is_jumping = False
+
+    def update(self):
+        # Gravity
+        self.speed_y += self.gravity
+        self.rect.y += self.speed_y
+
+        # Horizontal movement
+        self.rect.x += self.speed_x
+
+        # Collision with the ground (temporary)
+        if self.rect.bottom > height:
+            self.rect.bottom = height
+            self.speed_y = 0
+            self.is_jumping = False
+
+    def jump(self):
+        if not self.is_jumping:
+            self.speed_y = self.jump_power
+            self.is_jumping = True
+
+
+# Sprite groups
+all_sprites = pygame.sprite.Group()
+player = Player()
+all_sprites.add(player)
+platforms = pygame.sprite.Group() #TODO: Create Platforms for levels
+
+# Game Loop
+running = True
+clock = pygame.time.Clock()
+
+while running:
+    # Event handling
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE:
+                player.jump()
+            if event.key == pygame.K_LEFT:
+                player.speed_x = -5
+            if event.key == pygame.K_RIGHT:
+                player.speed_x = 5
+        if event.type == pygame.KEYUP:
+            if event.key == pygame.K_LEFT or event.key == pygame.K_RIGHT:
+                player.speed_x = 0
+
+    # Update
+    all_sprites.update()
+
+    # Render
+    screen.fill((0, 0, 0))  # Black background
+    all_sprites.draw(screen)
+
+    pygame.display.flip()
+
+    # Control FPS
+    clock.tick(60)
+
+pygame.quit()
+Вот улучшенная версия вашего кода Pygame с добавлением цветов, 2D-графики и некоторых основных улучшений персонажа:
+
+                
+
+                    python
+
+                    Копировать
+
+                
+
+                import pygame
+
+import random
+
+# Initialize Pygame
+
+pygame.init()
+
+width, height = 800, 600
+
+screen = pygame.display.set_mode((width, height))
+
+pygame.display.set_caption("Epic Adventure 2D")
+
+# Colors
+
+WHITE = (255, 255, 255)
+
+BLACK = (0, 0, 0)
+
+BLUE = (0, 0, 255)
+
+GREEN = (0, 255, 0)
+
+# Player Class
+
+class Player(pygame.sprite.Sprite):
+
+    def __init__(self):
+
+        super().__init__()
+
+        self.image = pygame.Surface([32, 32])
+
+        self.image.fill(BLUE)
+
+        self.rect = self.image.get_rect()
+
+        self.rect.x = 50
+
+        self.rect.y = height - 100
+
+        self.speed_x = 0
+
+        self.speed_y = 0
+
+        self.gravity = 0.8
+
+        self.jump_power = -16
+
+        self.is_jumping = False
+
+        self.health = 100
+
+    def update(self):
+
+        # Gravity
+
+        self.speed_y += self.gravity
+
+        self.rect.y += self.speed_y
+
+        # Horizontal movement
+
+        self.rect.x += self.speed_x
+
+        # Keep player within screen bounds
+
+        if self.rect.left < 0:
+
+            self.rect.left = 0
+
+        if self.rect.right > width:
+
+            self.rect.right = width
+
+        # Collision with the ground (temporary)
+
+        if self.rect.bottom > height:
+
+            self.rect.bottom = height
+
+            self.speed_y = 0
+
+            self.is_jumping = False
+
+    def jump(self):
+
+        if not self.is_jumping:
+
+            self.speed_y = self.jump_power
+
+            self.is_jumping = True
+
+    def take_damage(self, damage):
+
+        self.health -= damage
+
+        if self.health <= 0:
+
+            print("Game Over!") #Simple game over condition
+
+# Sprite groups
+
+all_sprites = pygame.sprite.Group()
+
+player = Player()
+
+all_sprites.add(player)
+
+platforms = pygame.sprite.Group()
+
+# Game Loop
+
+running = True
+
+clock = pygame.time.Clock()
+
+while running:
+
+    # Event handling
+
+    for event in pygame.event.get():
+
+        if event.type == pygame.QUIT:
+
+            running = False
+
+        if event.type == pygame.KEYDOWN:
+
+            if event.key == pygame.K_SPACE:
+
+                player.jump()
+
+            if event.key == pygame.K_LEFT:
+
+                player.speed_x = -5
+
+            if event.key == pygame.K_RIGHT:
+
+                player.speed_x = 5
+
+        if event.type == pygame.KEYUP:
+
+            if event.key == pygame.K_LEFT or event.key == pygame.K_RIGHT:
+
+                player.speed_x = 0
+
+    # Update
+
+    all_sprites.update()
+
+    # Render
+
+    screen.fill(BLACK)  # Black background
+
+    all_sprites.draw(screen)
+
+    pygame.display.flip()
+
+    # Control FPS
+
+    clock.tick(60)
+
+pygame.quit()
+
+            
