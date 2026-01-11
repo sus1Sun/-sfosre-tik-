@@ -1,0 +1,86 @@
+import pygame
+import random
+
+# Initialization
+pygame.init()
+WIDTH, HEIGHT = 800, 600
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Epic Adventure")
+
+# Try to load the game icon; handle failure gracefully
+try:
+    icon = pygame.image.load("icon.png")
+    pygame.display.set_icon(icon)
+except pygame.error as e:
+    print(f"Failed to load icon: {e}") # Report to console
+
+# Player Class (Sprite)
+class Player(pygame.sprite.Sprite):
+    def __init__(self):
+        super().__init__()
+        self.image = pygame.Surface([32, 32])
+        self.image.fill((255, 255, 255))  # White
+        self.rect = self.image.get_rect()
+        self.rect.x = 50
+        self.rect.y = HEIGHT - 100
+        self.speed_x = 0
+        self.speed_y = 0
+        self.gravity = 0.8
+        self.jump_power = -16
+        self.is_jumping = False
+
+    def update(self):
+        # Apply gravity
+        self.speed_y += self.gravity
+        self.rect.y += self.speed_y
+        self.rect.x += self.speed_x
+
+        # Basic ground collision
+        if self.rect.bottom > HEIGHT:
+            self.rect.bottom = HEIGHT
+            self.speed_y = 0
+            self.is_jumping = False
+
+    def jump(self):
+        if not self.is_jumping:
+            self.speed_y = self.jump_power
+            self.is_jumping = True
+
+# Sprite Groups
+all_sprites = pygame.sprite.Group()
+player = Player()
+all_sprites.add(player)
+
+platforms = pygame.sprite.Group() #TODO: Add platforms later
+
+# Main Game Loop
+running = True
+clock = pygame.time.Clock()
+
+while running:
+    # Event Handling
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_SPACE:
+                player.jump()
+            if event.key == pygame.K_LEFT:
+                player.speed_x = -5
+            if event.key == pygame.K_RIGHT:
+                player.speed_x = 5
+        if event.type == pygame.KEYUP:
+            if event.key == pygame.K_LEFT or event.key == pygame.K_RIGHT:
+                player.speed_x = 0
+
+    # Update game logic
+    all_sprites.update()
+
+    # Render Phase
+    screen.fill((0, 0, 0)) # Black background
+    all_sprites.draw(screen)
+
+    pygame.display.flip()
+    clock.tick(60) # Framerate cap
+
+pygame.quit()
